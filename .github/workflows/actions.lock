@@ -19,6 +19,7 @@ workflows:
         - 'google/clusterfuzzlite@v1'
     '.github/workflows/cflite_pr.yml':
         - 'google/clusterfuzzlite@v1'
+    '.github/workflows/ci-gate.yml': []
     '.github/workflows/codeql.yml': []
     '.github/workflows/container.yml':
         - 'actions/attest-build-provenance@v4.2.2'
