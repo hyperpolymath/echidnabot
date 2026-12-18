@@ -20,7 +20,7 @@ workflows:
     '.github/workflows/cflite_pr.yml':
         - 'google/clusterfuzzlite@884713a6c30a92e5e8544c39945cd7cb630abcd1'
     '.github/workflows/ci-gate.yml':
-        - 'hyperpolymath/proven-cicd-and-workflows@cf991ee0fa2da7e0efa92246179a58066faddad5'
+        - 'hyperpolymath/proven-cicd-and-workflows@797803afecb647d589d924a8b431d0186d06bb4d'
     '.github/workflows/codeql.yml':
         - 'metadatastician/standards@740c9d7d4ed4d1f319a04c92b28218beb75668d7'
     '.github/workflows/container.yml':
@@ -224,9 +224,9 @@ dependencies:
         repo_id: 1326697643
         uses:
             - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-    'hyperpolymath/proven-cicd-and-workflows@cf991ee0fa2da7e0efa92246179a58066faddad5':
-        ref: 'cf991ee0fa2da7e0efa92246179a58066faddad5'
-        commit: 'sha1-cf991ee0fa2da7e0efa92246179a58066faddad5'
+    'hyperpolymath/proven-cicd-and-workflows@797803afecb647d589d924a8b431d0186d06bb4d':
+        ref: '797803afecb647d589d924a8b431d0186d06bb4d'
+        commit: 'sha1-797803afecb647d589d924a8b431d0186d06bb4d'
         owner_id: 6759885
         repo_id: 1326697643
     'metadatastician/standards@740c9d7d4ed4d1f319a04c92b28218beb75668d7':
