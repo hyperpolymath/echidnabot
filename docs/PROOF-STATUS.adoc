@@ -97,6 +97,8 @@ is out of scope does NOT make that scaffolding verified.
 
 * `proofs/coq/trivial_ok.v`: `forall (A : Prop), A -> A`.
 * `proofs/lean/trivial_ok.lean`: `(A : Prop) -> A -> A`.
+* `proofs/smt/trivial_ok.smt2`: the same identity as an SMT refutation; Z3
+  answers `unsat` to its negation. Prover test material, not a proof receipt.
 * New `proofs/agda/FixtureIdentity.agda`: `(A : Set) -> A -> A`.
   This is a semantic reconstruction of the constructive identity schema,
   because there was no Agda record. It is not witness transport. Rocq/Lean

@@ -106,12 +106,14 @@ ____
 
 *Evidence*: `.github/workflows/echidnabot.yml` triggers on proof-file
 changes across 7 extensions (`*.v`, `*.lean`, `*.agda`, `*.lagda*`,
-`*.smt2`, `*.mm`, `*.thy`). PR comments via `octocrab` GitHub adapter.
+`*.smt2`, `*.mm`, `*.thy`). Each leg runs
+`scripts/check-proof-leg.sh`, which fails on a rejected or unfinished proof, on
+no files, and on a missing prover. Isabelle and Metamath files are refused:
+no leg checks them. PR comments via `octocrab` GitHub adapter.
 
-*Caveat — dogfood proofs missing*: echidnabot's own `proofs/` directory
-is currently empty, so the dogfood CI path exists but is unexercised
-against real proof files. Session B's 7b-5 (dogfood proofs Coq/Lean) is
-the fix.
+*Caveat — fixtures only*: `proofs/` holds small dogfood fixtures and one
+receipt-boundary theory (`docs/PROOF-STATUS.adoc`). A green run says nothing
+about the Rust code.
 
 == What Exists But Is Not Yet In README
 
