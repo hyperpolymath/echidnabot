@@ -36,10 +36,10 @@ run() { timeout "$limit" "$@" 2>&1; }
 # coqc must accept the file, then coqchk re-checks the compiled file and lists
 # what it assumes. Admitted and Axiom both appear there.
 check_coq() {
-    local dir mod out
+    local file=$1 dir mod out
     dir=$(mktemp -d -p "$work")
-    mod=$(basename "$1" .v)
-    cp -- "$1" "$dir/$mod.v"
+    mod=$(basename "$file" .v)
+    cp -- "$file" "$dir/$mod.v"
     cd "$dir"
     run coqc -q -Q . Leg "$mod.v" || return "$REJECTED"
     out=$(run coqchk -silent -o -Q . Leg "Leg.$mod") || { printf '%s\n' "$out"; return "$REJECTED"; }
@@ -55,9 +55,9 @@ check_coq() {
 # declaration in it. Only Lean's three standard axioms are allowed, so sorryAx,
 # a declared axiom and native_decide are all refused.
 check_lean() {
-    local dir out
+    local file=$1 dir out
     dir=$(mktemp -d -p "$work")
-    cp -- "$1" "$dir/Leg.lean"
+    cp -- "$file" "$dir/Leg.lean"
     cat >"$dir/Query.lean" <<'LEAN'
 import Lean
 import Leg
@@ -87,10 +87,10 @@ LEAN
 # A proof file here asserts the negated goal, so each (check-sat) must answer
 # "unsat". Anything else printed, or a query with no answer, is not a proof.
 check_smt() {
-    local out queries others
-    out=$(run z3 -smt2 "$1") || { printf '%s\n' "$out"; return "$REJECTED"; }
+    local file=$1 out queries others
+    out=$(run z3 -smt2 "$file") || { printf '%s\n' "$out"; return "$REJECTED"; }
     printf '%s\n' "$out"
-    queries=$(sed 's/;.*//' "$1" | grep -oE '\(\s*check-sat(-assuming)?\b' | wc -l) || true
+    queries=$(sed 's/;.*//' "$file" | grep -oE '\(\s*check-sat(-assuming)?\b' | wc -l) || true
     others=$(grep -cvxF unsat <<<"$out") || true
     [[ "$others" == 0 ]] || return "$UNPROVED"
     [[ "$queries" -gt 0 && "$queries" == "$(wc -l <<<"$out")" ]] || return "$UNPROVED"
@@ -99,31 +99,34 @@ check_smt() {
 # --safe refuses postulates, holes and the unsafe pragmas. The include path is
 # the file's own directory: without it agda rejects every file below the root.
 check_agda() {
+    local file=$1
     run agda --safe --no-libraries --no-default-libraries --ignore-interfaces \
-        -i "$(dirname "$1")" "$1" || return "$REJECTED"
+        -i "$(dirname "$file")" "$file" || return "$REJECTED"
 }
 
 # plant NAME TEXT: write a control file and print its path.
 plant() {
+    local name=$1 text=$2
     mkdir -p "$work/controls"
-    printf '%b' "$2" >"$work/controls/$1"
-    printf '%s\n' "$work/controls/$1"
+    printf '%b' "$text" >"$work/controls/$name"
+    printf '%s\n' "$work/controls/$name"
 }
 
 # control LEG FILE WANT: the leg must give exactly this verdict.
 control() {
-    local got=0 out
-    out=$("check_$1" "$2") || got=$?
-    if [[ "$got" != "$3" ]]; then
+    local leg=$1 file=$2 want=$3 got=0 out
+    out=$("check_$leg" "$file") || got=$?
+    if [[ "$got" != "$want" ]]; then
         printf '%s\n' "$out"
-        echo "::error::control $(basename "$2"): verdict $got, wanted $3. The $1 leg cannot be trusted; no proof was checked."
+        echo "::error::control $(basename "$file"): verdict $got, wanted $want. The $leg leg cannot be trusted; no proof was checked."
         exit 1
     fi
-    echo "control $(basename "$2"): verdict $got, as wanted"
+    echo "control $(basename "$file"): verdict $got, as wanted"
 }
 
 controls() {
-    case $1 in
+    local leg=$1
+    case $leg in
     coq)
         control coq "$(plant good.v 'Theorem t : True.\nProof. exact I. Qed.\n')" $PROVED
         control coq "$(plant wrong.v 'Theorem t : False.\nProof. exact I. Qed.\n')" $REJECTED
@@ -149,12 +152,16 @@ controls() {
         control agda "$(plant Hole.agda 'module Hole where\ndata F : Set where\nx : F\nx = ?\n')" $REJECTED
         control agda "$(plant Postulate.agda 'module Postulate where\ndata F : Set where\npostulate x : F\n')" $REJECTED
         ;;
+    *)
+        echo "::error::the $leg leg has no controls; no proof was checked."
+        exit 1
+        ;;
     esac
 }
 
 is_negative() {
-    local f
-    for f in "${negative_fixtures[@]}"; do [[ "$f" == "$1" ]] && return 0; done
+    local file=$1 f
+    for f in "${negative_fixtures[@]}"; do [[ "$f" == "$file" ]] && return 0; done
     return 1
 }
 
@@ -166,6 +173,10 @@ check_leg() {
     lean) tools=(lean) patterns=('*.lean') ;;
     smt) tools=(z3) patterns=('*.smt2') ;;
     agda) tools=(agda) patterns=('*.agda' '*.lagda' '*.lagda.*') ;;
+    *)
+        echo "::error::unknown leg $leg"
+        exit 2
+        ;;
     esac
     for tool in "${tools[@]}"; do
         command -v "$tool" >/dev/null || {
