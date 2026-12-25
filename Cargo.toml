@@ -73,7 +73,7 @@ sqlx = { git = "https://github.com/launchbadge/sqlx", rev = "10462fa4414c6c7f1ed
 # GitHub API. Use Octocrab's AWS-LC JWT backend instead of its default
 # `rust_crypto` backend, which currently pulls the unfixed rsa 0.9 timing
 # advisory (RUSTSEC-2023-0071).
-octocrab = { version = "0.54", default-features = false, features = [
+octocrab = { version = "0.55", default-features = false, features = [
     "default-client",
     "follow-redirect",
     "jwt-aws-lc-rs",
