@@ -29,8 +29,8 @@ scanner reports it. Keep the hatch intact.
 
 === Not hatches, but not proofs either
 
-`src/abi/{Types,Layout,Foreign}.idr` is unfilled template scaffolding
-(`{{PROJECT}}` module names and open holes). It contains no
-`believe_me`, `assert_total` or `postulate`, so the reducer does not list
-it, but it is not a verified ABI. See `docs/PROOF-STATUS.adoc`,
+`src/abi/Abi/{Types,Layout,Foreign}.idr` is the project template's ABI
+example. It type-checks with no hole and contains no `believe_me`,
+`assert_total` or `postulate`, so the reducer does not list it, but it is
+not a verified echidnabot ABI. See `docs/PROOF-STATUS.adoc`,
 "ABI scaffold debt".

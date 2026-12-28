@@ -114,14 +114,18 @@ is out of scope does NOT make that scaffolding verified.
 
 === ABI scaffold debt (not verified)
 
-`src/abi/{Types,Layout,Foreign}.idr` contains literal `{{PROJECT}}` module
-names, unresolved holes and placeholder foreign symbols. These are templates,
-not an instantiated echidnabot ABI. `HasSize`/`HasAlignment` have unrestricted
-constructors and therefore do not establish actual compiler layout.
-`exampleStructSize` claims 16 while its own comment describes 24 bytes.
-`offsetInBounds` quantifies over arbitrary Field values without membership or
-bounds premises, so it cannot be proved as written. Layout checking and
-foreign pointer/lifetime obligations also remain unresolved.
+`src/abi/Abi/{Types,Layout,Foreign}.idr`, with the package file
+`src/abi/abi.ipkg`, is the project template's current ABI example. It replaced
+the unfilled scaffold on 2026-12-26: the literal `{{PROJECT}}` module names,
+`HasSize`/`HasAlignment` and `exampleStructSize` are gone. Of the three holes,
+the alignment of the example layout is now proved; `checkCABI` and
+`offsetInBounds`, which carried the other two, are removed, not proved. The
+modules type-check with no hole under Idris 2 0.8.0 (`idris2 --typecheck
+abi.ipkg` from `src/abi`); no CI job runs that check. What they prove is the
+template's own: the result-code table and one example struct layout. They are
+still templates, not an instantiated echidnabot ABI: the foreign symbols are
+placeholders that nothing exports, and layout checking of real structs and
+foreign pointer/lifetime obligations remain unresolved.
 
 Status: `open`. Do not replace holes with postulates or transcribe these
 claims to Agda as if they were true. A semantic rewrite needs the actual
