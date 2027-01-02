@@ -18,7 +18,7 @@ ai-instructions    = [".claude/CLAUDE.md"]
 ai-state           = [
     ".machine_readable/descriptiles/STATE.a2ml",
     ".machine_readable/descriptiles/META.a2ml",
-    ".machine_readable/descriptiles/AGENTIC.a2ml",
+    ".machine_readable/descriptiles/AGENTIC.deed",
     ".machine_readable/descriptiles/ECOSYSTEM.a2ml",
 ]
 bot-directives     = [".machine_readable/bot_directives/echidnabot.a2ml"]
@@ -27,7 +27,7 @@ abi-ffi-surface    = ["ABI-FFI-README.md", "src/abi/", "ffi/zig/"]
 # ─── Operating rules ────────────────────────────────────────────────────────
 [workflow]
 inspect-first   = ".machine_readable/descriptiles/STATE.a2ml"   # blockers + next actions
-respect         = ".machine_readable/descriptiles/AGENTIC.a2ml" # tooling constraints + [exceptions.*]
+respect         = ".machine_readable/descriptiles/AGENTIC.deed" # tooling constraints + [exceptions.*]
 self-directive  = ".machine_readable/bot_directives/echidnabot.a2ml"  # current mode = advisor
 
 # ─── Delivery promises ──────────────────────────────────────────────────────
